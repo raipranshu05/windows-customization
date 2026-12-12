@@ -46,6 +46,8 @@ Press **Win+Shift+/** to see this list on screen.
 
 | Keys | Action |
 |---|---|
+| Win+J | Show / hide Claude (Jarvis) |
+| Win+Shift+J | Jarvis status report |
 | Win+Enter | Terminal |
 | Win+` | Drop-down terminal (press again to hide) |
 | Win+Shift+B / C / P / D | Browser / code editor / Desktop / Downloads |
@@ -60,6 +62,21 @@ Press **Win+Shift+/** to see this list on screen.
 | `;date` `;time` `;shrug` | Text expansions |
 
 PowerToys adds **Win+Alt+Space** (Command Palette launcher), **Win+Shift+`** (FancyZones window layouts) and keyboard remapping.
+
+## Jarvis
+
+Claude as a Jarvis-style personal assistant for this PC.
+
+| Piece | What it does |
+|---|---|
+| `jarvis/CLAUDE.md` | Gives Claude its Jarvis voice, plus a playbook for status, projects, disk space, email and briefings. It applies to Claude sessions opened in the `jarvis` folder |
+| `jarvis/Get-Status.ps1` | Read-only report of CPU, RAM, battery, disks, network, Defender, pending restarts, your Desktop projects (with git state) and recent downloads. Add `-Updates` to check Windows Update |
+| `jarvis/Get-DiskHogs.ps1` | Read-only: finds what is filling C: (caches, big folders, big downloads) |
+| `jarvis/Watch-System.ps1` | Raises a desktop alert for low battery, a nearly full drive, memory pressure, the internet dropping, Defender being off or a pending restart. Each alert has a cooldown |
+| `jarvis/Register-Jarvis.ps1` | Runs the watcher every 15 minutes as a per-user scheduled task with no window. `-Remove` turns it off |
+| **Win+J** / **Win+Shift+J** | Show or hide Claude / open a quick status report |
+
+Email and messages: connect Gmail or Outlook in Claude's connectors, and Jarvis can read and summarise them.
 
 ## Regenerate the wallpapers
 

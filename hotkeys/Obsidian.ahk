@@ -18,6 +18,8 @@ SetTimer(Greet, -2500)
         Run("wt.exe -w _quake")
 }
 #+Enter::    Run("*RunAs wt.exe")                            ; Win+Shift+Enter  admin terminal (UAC still asks)
+#j::         SummonJarvis()                                  ; Win+J            Jarvis (Claude): show / hide
+#+j::        JarvisStatus()                                  ; Win+Shift+J      Jarvis status report
 #+b::        Run("chrome.exe")                               ; Win+Shift+B      browser
 #+c::        LaunchEditor()                                  ; Win+Shift+C      code editor
 #+p::        Run(A_Desktop)                                  ; Win+Shift+P      projects (Desktop)
@@ -57,6 +59,26 @@ SetTimer(Greet, -2500)
 #+/::        ShowHelp()                                      ; Win+Shift+/      this cheat sheet
 
 ; ============================================================ helpers
+SummonJarvis() {
+    ; bring the Claude app forward, minimise it if it's already in front, launch it if closed
+    if hwnd := WinExist("ahk_exe Claude.exe") {
+        if WinActive(hwnd)
+            WinMinimize(hwnd)
+        else {
+            if WinGetMinMax(hwnd) = -1
+                WinRestore(hwnd)
+            WinActivate(hwnd)
+        }
+    } else
+        Run("shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude")
+}
+
+JarvisStatus() {
+    ; quick status in a terminal window, without asking Claude
+    script := A_ScriptDir "\..\jarvis\Get-Status.ps1"
+    Run('wt.exe powershell -NoExit -NoProfile -ExecutionPolicy Bypass -File "' script '" -Section System,Projects')
+}
+
 Greet() {
     h := A_Hour + 0
     part := h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Good night"
@@ -121,6 +143,10 @@ Toast(text, ms := 1200) {
 ShowHelp() {
     help := "
     (
+JARVIS
+  Win+J               Show / hide Claude (Jarvis)
+  Win+Shift+J         Status report
+
 LAUNCH
   Win+Enter           Terminal
   Win+`               Drop-down terminal
