@@ -103,6 +103,7 @@ if ($InstallApps) {
         @{ Id = 'JanDeDobbeleer.OhMyPosh';    Why = 'Premium terminal prompt' },
         @{ Id = 'Microsoft.PowerShell';       Why = 'PowerShell 7' },
         @{ Id = 'CharlesMilette.TranslucentTB'; Why = 'Fully transparent / acrylic taskbar' },
+        @{ Id = 'Microsoft.DotNet.DesktopRuntime.9'; Why = 'Runtime that Lively needs (asks for admin once)' },
         @{ Id = 'rocksdanister.LivelyWallpaper'; Why = 'Runs the live animated wallpaper (pauses itself when an app is full screen)' }
     )
     foreach ($a in $apps) {
@@ -114,7 +115,7 @@ if ($InstallApps) {
     $omp = Get-Command oh-my-posh -ErrorAction SilentlyContinue
     if ($omp) {
         Write-Ok "Installing CaskaydiaCove Nerd Font (icons for the prompt)"
-        & $omp.Source font install CascadiaCode --user
+        & $omp.Source font install CascadiaCode   # installs per-user when not elevated
     }
 }
 
@@ -178,14 +179,18 @@ if (-not $SkipLook) {
     $liveZip = Join-Path $wpDir 'obsidian-aurora-live.zip'
     if (Test-Path $liveZip) { Remove-Item $liveZip -Force }
     Compress-Archive -Path (Join-Path $liveDst '*') -DestinationPath $liveZip
-    $livelyDir = @("$env:LOCALAPPDATA\Programs\Lively Wallpaper", "$env:ProgramFiles\Lively Wallpaper") |
+    # Lively 2.x takes commands on Lively.exe itself (older builds shipped livelycu.exe)
+    $livelyExe = @("$env:LOCALAPPDATA\Programs\Lively Wallpaper\Lively.exe", "$env:ProgramFiles\Lively Wallpaper\Lively.exe") |
                  Where-Object { Test-Path $_ } | Select-Object -First 1
-    $livelycu = if ($livelyDir) { Get-ChildItem $livelyDir -Recurse -Filter 'livelycu.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 } else { $null }
-    if ($livelycu) {
+    if ($livelyExe) {
         if (-not (Get-Process Lively -ErrorAction SilentlyContinue)) {
-            Start-Process (Join-Path $livelyDir 'Lively.exe'); Start-Sleep -Seconds 6
+            Start-Process $livelyExe; Start-Sleep -Seconds 10
         }
-        & $livelycu.FullName setwp --file (Join-Path $liveDst 'index.html')
+        # setwp only loads folders inside Lively's own library, so install it there first
+        $libDst = Join-Path $env:LOCALAPPDATA 'Lively Wallpaper\Library\wallpapers\obsidian-aurora-2027'
+        New-Item -ItemType Directory -Force $libDst | Out-Null
+        Copy-Item (Join-Path $liveSrc '*') $libDst -Recurse -Force
+        & $livelyExe setwp --file $libDst
         Write-Ok "Live wallpaper running in Lively (right-click it in Lively > Customise for speed, glow, clock, your name)"
     } else {
         Write-Warn2 "Lively not found. Install it (-InstallApps), then drag $liveZip into the Lively window."
@@ -221,6 +226,7 @@ if (-not $SkipTaskbar) {
         $bytes = [byte[]](Get-ItemProperty $sr -Name Settings).Settings
         $bytes[8] = 0x03                     # 0x03 = auto-hide, 0x02 = always shown
         Set-Reg $sr Settings $bytes 'Binary'
+        $script:ApplyAutoHide = $true        # newer builds ignore the registry; applied live after Explorer restarts
     }
     if ($CleanDesktop) {
         Set-Reg $adv HideIcons 1             # desktop icons hidden; right-click desktop > View to show again
@@ -287,6 +293,8 @@ Write-Step "Restarting Explorer to apply"
 Stop-Process -Name explorer -Force
 Start-Sleep -Seconds 2
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+Start-Sleep -Seconds 3
+& (Join-Path $Root 'tools\Set-TaskbarAutoHide.ps1') -On:([bool]$script:ApplyAutoHide) -RefreshOnly:(-not $script:ApplyAutoHide)
 
 Write-Host "`n  Done. Some changes (accent, Start) fully apply after sign-out/in." -ForegroundColor Green
 Write-Host "  Undo any time:  .\Restore-Customization.ps1`n" -ForegroundColor DarkGray

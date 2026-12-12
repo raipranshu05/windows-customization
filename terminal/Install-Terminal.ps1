@@ -11,7 +11,7 @@ $here = $PSScriptRoot
 $fragDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\Obsidian2027'
 New-Item -ItemType Directory -Force $fragDir | Out-Null
 $haveNerd = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\Fonts", "$env:WINDIR\Fonts" -Filter 'Caskaydia*' -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0
-$font = if ($haveNerd) { 'CaskaydiaCove Nerd Font' } else { 'Cascadia Mono' }
+$font = if ($haveNerd) { 'CaskaydiaCove NF' } else { 'Cascadia Mono' }
 
 $fragment = [ordered]@{
     schemes  = @(

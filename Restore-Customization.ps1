@@ -54,11 +54,11 @@ if (Test-Path $wpFile) {
 }
 
 # live wallpaper: close it in Lively (Lively itself stays installed)
-$livelycu = @("$env:LOCALAPPDATA\Programs\Lively Wallpaper", "$env:ProgramFiles\Lively Wallpaper") |
-    Where-Object { Test-Path $_ } |
-    ForEach-Object { Get-ChildItem $_ -Recurse -Filter 'livelycu.exe' -ErrorAction SilentlyContinue } |
-    Select-Object -First 1
-if ($livelycu) { & $livelycu.FullName closewp --monitor -1; Write-Host "  live wallpaper closed" -ForegroundColor DarkGray }
+$livelyExe = @("$env:LOCALAPPDATA\Programs\Lively Wallpaper\Lively.exe", "$env:ProgramFiles\Lively Wallpaper\Lively.exe") |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($livelyExe -and (Get-Process Lively -ErrorAction SilentlyContinue)) {
+    & $livelyExe closewp --monitor -1; Write-Host "  live wallpaper closed" -ForegroundColor DarkGray
+}
 
 # 4. PowerShell profile + terminal theme + hotkeys
 $prof = Join-Path $Backup 'PowerShell_profile.ps1'
@@ -84,4 +84,7 @@ Write-Host "Lock screen: pick your old picture in Settings > Personalization > L
 Stop-Process -Name explorer -Force
 Start-Sleep -Seconds 2
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+Start-Sleep -Seconds 3
+$sr = [byte[]](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3' -Name Settings).Settings
+& (Join-Path $Root 'tools\Set-TaskbarAutoHide.ps1') -On:($sr[8] -eq 3)
 Write-Host "Restored. Sign out and in to finish." -ForegroundColor Green
