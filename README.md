@@ -15,6 +15,8 @@ powershell -ExecutionPolicy Bypass -File .\Install-Customization.ps1 -InstallApp
 
 - `-InstallApps` installs the companion apps from winget: PowerToys, AutoHotkey v2, Oh My Posh, PowerShell 7, TranslucentTB and Lively Wallpaper. Leave it out to change settings only.
 - `-ClassicContextMenu` brings back the full right-click menu.
+- `-CleanDesktop` hides desktop icons, leaving only the wallpaper. To show them again, right-click the desktop > View > Show desktop icons.
+- `-AutoHideTaskbar` hides the taskbar until you move the mouse to the bottom of the screen.
 - `-SkipLook`, `-SkipTaskbar`, `-SkipExplorer`, `-SkipTerminal` and `-SkipHotkeys` leave out a section.
 
 Undo everything:

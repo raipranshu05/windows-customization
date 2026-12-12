@@ -29,6 +29,7 @@ if (Test-Path $changesFile) {
                 $val = $c.Old
                 if ($kind -eq 'DWord') { $val = [int]$val }
                 if ($kind -eq 'QWord') { $val = [long]$val }
+                if ($kind -eq 'Binary') { $val = [byte[]]@($val) }
                 New-ItemProperty -Path $c.Path -Name $c.Name -Value $val -PropertyType $kind -Force | Out-Null
             } elseif (Test-Path $c.Path) {
                 Remove-ItemProperty -Path $c.Path -Name $c.Name -ErrorAction SilentlyContinue

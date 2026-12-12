@@ -25,6 +25,8 @@
 param(
     [switch]$InstallApps,
     [switch]$ClassicContextMenu,
+    [switch]$CleanDesktop,
+    [switch]$AutoHideTaskbar,
     [switch]$SkipLook,
     [switch]$SkipTaskbar,
     [switch]$SkipExplorer,
@@ -213,6 +215,16 @@ if (-not $SkipTaskbar) {
     Set-Reg "$adv\TaskbarDeveloperSettings" TaskbarEndTask 1   # right-click > End task
     Set-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' SearchboxTaskbarMode 1  # search icon only
     Set-Reg 'HKCU:\Software\Policies\Microsoft\Windows\Explorer' DisableSearchBoxSuggestions 1  # no web/Bing results in Start search
+
+    if ($AutoHideTaskbar) {
+        $sr = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
+        $bytes = [byte[]](Get-ItemProperty $sr -Name Settings).Settings
+        $bytes[8] = 0x03                     # 0x03 = auto-hide, 0x02 = always shown
+        Set-Reg $sr Settings $bytes 'Binary'
+    }
+    if ($CleanDesktop) {
+        Set-Reg $adv HideIcons 1             # desktop icons hidden; right-click desktop > View to show again
+    }
 
     $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
     foreach ($n in 'SystemPaneSuggestionsEnabled', 'SilentInstalledAppsEnabled', 'SoftLandingEnabled',
