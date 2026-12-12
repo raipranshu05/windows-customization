@@ -22,7 +22,9 @@ Write-Host "Restoring from $Backup" -ForegroundColor Cyan
 # 1. registry values, exactly as they were
 $changesFile = Join-Path $Backup 'changes.json'
 if (Test-Path $changesFile) {
-    foreach ($c in @(Get-Content $changesFile -Raw | ConvertFrom-Json)) {
+    # assign first: Windows PowerShell 5 emits the parsed JSON array as ONE pipeline object
+    $all = Get-Content $changesFile -Raw | ConvertFrom-Json
+    foreach ($c in $all) {
         try {
             if ($c.Existed) {
                 $kind = [Microsoft.Win32.RegistryValueKind]$c.Kind
