@@ -100,7 +100,8 @@ if ($InstallApps) {
         @{ Id = 'AutoHotkey.AutoHotkey';      Why = 'Runs the custom hotkeys in hotkeys\Obsidian.ahk' },
         @{ Id = 'JanDeDobbeleer.OhMyPosh';    Why = 'Premium terminal prompt' },
         @{ Id = 'Microsoft.PowerShell';       Why = 'PowerShell 7' },
-        @{ Id = 'CharlesMilette.TranslucentTB'; Why = 'Fully transparent / acrylic taskbar' }
+        @{ Id = 'CharlesMilette.TranslucentTB'; Why = 'Fully transparent / acrylic taskbar' },
+        @{ Id = 'rocksdanister.LivelyWallpaper'; Why = 'Runs the live animated wallpaper (pauses itself when an app is full screen)' }
     )
     foreach ($a in $apps) {
         Write-Host "     - $($a.Id)  ($($a.Why))" -ForegroundColor Gray
@@ -140,6 +141,8 @@ if (-not $SkipLook) {
 
     Set-Reg 'HKCU:\Control Panel\Desktop' WallpaperStyle '10' 'String'   # Fill
     Set-Reg 'HKCU:\Control Panel\Desktop' TileWallpaper '0' 'String'
+    Set-Reg 'HKCU:\Control Panel\Desktop' MenuShowDelay '120' 'String'   # snappier menus (default 400 ms)
+    Set-Reg 'HKCU:\Control Panel\Desktop' JPEGImportQuality 100          # no wallpaper re-compression
     if (-not ('Wp2027' -as [type])) {
         Add-Type -Name Wp2027 -Namespace '' -MemberDefinition '[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int SystemParametersInfo(int a, int b, string c, int d);'
     }
@@ -165,6 +168,27 @@ if (-not $SkipLook) {
     } catch {
         Write-Warn2 "Lock screen could not be set automatically. Set it in Settings > Personalization > Lock screen > Picture: $lock"
     }
+    # Live wallpaper (Lively). The static PNG above stays as the fallback.
+    $liveSrc = Join-Path $Root 'live-wallpaper\obsidian-aurora'
+    $liveDst = Join-Path $wpDir 'live\obsidian-aurora'
+    New-Item -ItemType Directory -Force $liveDst | Out-Null
+    Copy-Item (Join-Path $liveSrc '*') $liveDst -Recurse -Force
+    $liveZip = Join-Path $wpDir 'obsidian-aurora-live.zip'
+    if (Test-Path $liveZip) { Remove-Item $liveZip -Force }
+    Compress-Archive -Path (Join-Path $liveDst '*') -DestinationPath $liveZip
+    $livelyDir = @("$env:LOCALAPPDATA\Programs\Lively Wallpaper", "$env:ProgramFiles\Lively Wallpaper") |
+                 Where-Object { Test-Path $_ } | Select-Object -First 1
+    $livelycu = if ($livelyDir) { Get-ChildItem $livelyDir -Recurse -Filter 'livelycu.exe' -ErrorAction SilentlyContinue | Select-Object -First 1 } else { $null }
+    if ($livelycu) {
+        if (-not (Get-Process Lively -ErrorAction SilentlyContinue)) {
+            Start-Process (Join-Path $livelyDir 'Lively.exe'); Start-Sleep -Seconds 6
+        }
+        & $livelycu.FullName setwp --file (Join-Path $liveDst 'index.html')
+        Write-Ok "Live wallpaper running in Lively (right-click it in Lively > Customise for speed, glow, clock, your name)"
+    } else {
+        Write-Warn2 "Lively not found. Install it (-InstallApps), then drag $liveZip into the Lively window."
+    }
+
     # cleaner lock screen: no tips / fun facts overlay
     $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
     Set-Reg $cdm RotatingLockScreenEnabled 0

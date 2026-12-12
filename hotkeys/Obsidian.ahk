@@ -7,8 +7,16 @@ Persistent
 TraySetIcon("shell32.dll", 44)
 A_IconTip := "Obsidian Hotkeys  (Win+Shift+/ for help)"
 
+; ------------------------------------------------------------ greeting at sign-in
+SetTimer(Greet, -2500)
+
 ; ------------------------------------------------------------ launch
 #Enter::     Run("wt.exe")                                   ; Win+Enter        terminal
+~#SC029:: {                                                  ; Win+`            drop-down terminal (press again to hide)
+    ; Terminal's own Win+` handles show/hide while it runs; start it if it isn't running
+    if !ProcessExist("WindowsTerminal.exe")
+        Run("wt.exe -w _quake")
+}
 #+Enter::    Run("*RunAs wt.exe")                            ; Win+Shift+Enter  admin terminal (UAC still asks)
 #+b::        Run("chrome.exe")                               ; Win+Shift+B      browser
 #+c::        LaunchEditor()                                  ; Win+Shift+C      code editor
@@ -49,6 +57,14 @@ A_IconTip := "Obsidian Hotkeys  (Win+Shift+/ for help)"
 #+/::        ShowHelp()                                      ; Win+Shift+/      this cheat sheet
 
 ; ============================================================ helpers
+Greet() {
+    h := A_Hour + 0
+    part := h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Good night"
+    first := StrSplit(A_UserName, " ")[1]
+    first := StrUpper(SubStr(first, 1, 1)) StrLower(SubStr(first, 2))
+    Toast(part ", " first "  ·  " FormatTime(, "dddd d MMMM"), 3200)
+}
+
 LaunchEditor() {
     for exe in ["code", "cursor", "notepad"] {
         try {
@@ -88,7 +104,7 @@ WinFade() {
     Toast("Opacity " Round(next / 255 * 100) "%")
 }
 
-Toast(text) {
+Toast(text, ms := 1200) {
     static g := 0
     if g
         g.Destroy()
@@ -99,7 +115,7 @@ Toast(text) {
     g.AddText(, text)
     g.Show("NoActivate AutoSize xCenter y" (A_ScreenHeight - 160))
     WinSetTransparent(225, g)
-    SetTimer(() => (g ? (g.Destroy(), g := 0) : 0), -1200)
+    SetTimer(() => (g ? (g.Destroy(), g := 0) : 0), -ms)
 }
 
 ShowHelp() {
@@ -107,6 +123,7 @@ ShowHelp() {
     (
 LAUNCH
   Win+Enter           Terminal
+  Win+`               Drop-down terminal
   Win+Shift+Enter     Admin terminal
   Win+Shift+B         Browser
   Win+Shift+C         Code editor

@@ -52,6 +52,13 @@ if (Test-Path $wpFile) {
     }
 }
 
+# live wallpaper: close it in Lively (Lively itself stays installed)
+$livelycu = @("$env:LOCALAPPDATA\Programs\Lively Wallpaper", "$env:ProgramFiles\Lively Wallpaper") |
+    Where-Object { Test-Path $_ } |
+    ForEach-Object { Get-ChildItem $_ -Recurse -Filter 'livelycu.exe' -ErrorAction SilentlyContinue } |
+    Select-Object -First 1
+if ($livelycu) { & $livelycu.FullName closewp --monitor -1; Write-Host "  live wallpaper closed" -ForegroundColor DarkGray }
+
 # 4. PowerShell profile + terminal theme + hotkeys
 $prof = Join-Path $Backup 'PowerShell_profile.ps1'
 if (Test-Path $prof) { Copy-Item $prof $PROFILE -Force }

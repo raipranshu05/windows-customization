@@ -13,7 +13,7 @@ Open PowerShell in this folder, then run:
 powershell -ExecutionPolicy Bypass -File .\Install-Customization.ps1 -InstallApps
 ```
 
-- `-InstallApps` installs the companion apps from winget: PowerToys, AutoHotkey v2, Oh My Posh, PowerShell 7 and TranslucentTB. Leave it out to change settings only.
+- `-InstallApps` installs the companion apps from winget: PowerToys, AutoHotkey v2, Oh My Posh, PowerShell 7, TranslucentTB and Lively Wallpaper. Leave it out to change settings only.
 - `-ClassicContextMenu` brings back the full right-click menu.
 - `-SkipLook`, `-SkipTaskbar`, `-SkipExplorer`, `-SkipTerminal` and `-SkipHotkeys` leave out a section.
 
@@ -31,6 +31,8 @@ The installer saves the old value of every setting it changes to `backups\<time>
 |---|---|
 | Look | Dark mode, transparency on, muted indigo accent, no coloured title bars |
 | Wallpapers | Custom 4K "Obsidian Aurora" desktop and "Obsidian Horizon" lock screen, with lock-screen tips turned off |
+| Live wallpaper | A slowly moving aurora drawn on the graphics card, with a clock, the date, a greeting and CPU/RAM use. It runs in Lively, which pauses it while an app is full screen. Change the speed, glow, clock or name in Lively > Customise |
+| Feel | Menus open in 120 ms instead of 400 ms, a greeting appears at sign-in, and Win+` opens a drop-down terminal |
 | Taskbar & Start | Search shown as an icon only, Task View, Widgets, Chat and Copilot buttons hidden, no Start recommendations or ads, no web results in search, **End task** added to the right-click menu |
 | Explorer | File extensions and hidden files shown, opens to This PC, no OneDrive promotions |
 | Terminal | Acrylic "Obsidian" colour scheme, Nerd Font, bar cursor, Oh My Posh prompt, history predictions, aliases (`ll`, `..`, `mkcd`, `touch`, `which`, `desk`) |
@@ -43,6 +45,7 @@ Press **Win+Shift+/** to see this list on screen.
 | Keys | Action |
 |---|---|
 | Win+Enter | Terminal |
+| Win+` | Drop-down terminal (press again to hide) |
 | Win+Shift+B / C / P / D | Browser / code editor / Desktop / Downloads |
 | Win+Shift+N / X / M | Notepad / Calculator / Task Manager |
 | Win+Shift+Q | Close window |

@@ -1,0 +1,10 @@
+{
+  "speed":       { "type": "slider",   "text": "Motion speed",        "value": 10,  "min": 0,  "max": 40,  "step": 1 },
+  "intensity":   { "type": "slider",   "text": "Glow intensity",      "value": 100, "min": 30, "max": 160, "step": 5 },
+  "quality":     { "type": "slider",   "text": "Render quality (%)",  "value": 60,  "min": 25, "max": 100, "step": 5 },
+  "showClock":   { "type": "checkbox", "text": "Show clock",          "value": true },
+  "showSeconds": { "type": "checkbox", "text": "Show seconds",        "value": false },
+  "use24h":      { "type": "checkbox", "text": "24-hour clock",       "value": true },
+  "showStats":   { "type": "checkbox", "text": "Show CPU / RAM",      "value": true },
+  "name":        { "type": "textbox",  "text": "Your name (greeting)", "value": "" }
+}
